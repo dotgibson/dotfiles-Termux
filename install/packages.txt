@@ -1,0 +1,95 @@
+# install/packages.txt — Termux package names for the modern terminal stack.
+# One per line; # comments ok. Read by bootstrap.sh and test/check-packages.sh.
+
+# ── shell + multiplexer ───────────────────────────────────────
+zsh
+tmux
+git
+openssh
+
+# ── modern CLI core ───────────────────────────────────────────
+eza            # ls
+bat            # cat
+fd             # find
+ripgrep        # grep
+zoxide         # cd
+fzf            # fuzzy finder
+git-delta      # git pager / diffs (binary: delta)
+tealdeer       # tldr
+dust           # du
+procs          # ps
+sd             # sed alternative
+duf            # df
+gron           # greppable JSON
+glow           # markdown in the terminal
+gum            # prompts and pickers for scripts
+xh             # HTTP client
+doggo          # DNS client
+yq             # the Go one
+jujutsu        # jj
+difftastic     # difft
+ouch           # one command for every archive format
+lnav           # log viewer
+gping          # ping with a graph
+hyperfine      # benchmarking
+viddy          # watch
+watchexec      # run on file change
+carapace       # completions
+git-absorb     # fold staged fixes into their commits
+shellcheck
+shfmt          # shell formatter
+# Not packaged for Termux: btop (Android hides the system's load from apps), jc, jnv, ast-grep,
+# sesh, 1Password's op. os/termux.capabilities marks them optional.
+
+# ── prompt / history / file manager / git ─────────────────────
+starship
+atuin
+yazi
+lazygit
+gh
+uv             # per-project Python
+
+# ── editor ────────────────────────────────────────────────────
+neovim
+tree-sitter    # nvim-treesitter builds parsers with it and clang
+clang          # cc, and clangd with it
+make
+python-pynvim  # Neovim's Python provider
+
+# ── languages: from pkg, not mise ─────────────────────────────
+# mise downloads programs built for ordinary Linux, and Android cannot run them.
+nodejs
+python
+python-pip
+golang
+ruby
+rust
+lua54
+luarocks
+
+# ── language servers, linters, formatters ─────────────────────
+# For the same reason Mason's builds do not run, so Neovim uses the ones on PATH.
+lua-language-server
+stylua
+gopls
+golangci-lint
+rust-analyzer
+taplo
+marksman
+buf
+ruff
+ty
+
+# ── Android ───────────────────────────────────────────────────
+termux-api     # talks to the separate Termux:API app, when that is installed
+
+# ── misc ──────────────────────────────────────────────────────
+curl
+wget
+jq
+w3m            # terminal web browser
+direnv
+gawk
+unzip
+ncurses-utils  # tput, which zsh and tmux helpers ask
+net-tools      # ifconfig; `ip` is not allowed to read the network on Android

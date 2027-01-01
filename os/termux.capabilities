@@ -1,0 +1,37 @@
+# os/termux.capabilities — how Termux updates, read by Core's `up`, the maintenance job and
+# core-doctor. Linked to $ZDOTDIR/os.capabilities by bootstrap.sh. It is READ, not sourced:
+# values are plain text to the end of the line, so a comment never goes beside one.
+#
+# No sudo in any verb: everything here belongs to the app's own user.
+
+# ── package-manager verbs ─────────────────────────────────────────────────────
+# `pkg` is Termux's front end to apt. It also picks a working mirror.
+PKG_REFRESH=pkg update
+PKG_UPGRADE=pkg upgrade
+PKG_INSTALL=pkg install
+PKG_REMOVE=pkg uninstall
+PKG_SEARCH=pkg search
+PKG_OWNS=dpkg -S
+PKG_COUNT_PENDING=apt-get -s full-upgrade
+PKG_PENDING_MATCH=^Inst[[:space:]]
+PKG_PENDING_FIELD=2
+
+# All three are part of Termux itself.
+PKG_UNLISTED_TOOLS=pkg apt-get dpkg
+
+# ── scheduler ─────────────────────────────────────────────────────────────────
+# Android stops background programs, so a nightly job would be a promise nobody keeps.
+# `maint-run` does the same work on request.
+SCHEDULER=none
+
+# ── how `up` applies ──────────────────────────────────────────────────────────
+PKG_ASSUME_YES=-y
+PKG_CLEANUP=apt-get autoremove
+
+# PKG_UPGRADE_PARTIAL is left out on purpose, so `up -i` refuses: Termux keeps one version of
+# each library, and upgrading some packages without the rest can break the others.
+
+# ── core-doctor ───────────────────────────────────────────────────────────────
+# The first line has no Termux package. mise is packaged but not installed: the languages come
+# from pkg (install/packages.txt).
+TOOLS_OPTIN=btop jc jnv ast-grep sesh op mise
