@@ -193,7 +193,8 @@ _termux_colors() {
     }
     /^\[/ { table = $0; next }
     $2 != "=" { next }
-    { gsub(/"/, "", $3) }
+    # \042 is a double quote. A bare one hides the rest of this file from the checks in Core.
+    { gsub(/\042/, "", $3) }
     table == "[colors.primary]" && $1 == "background" { print "background=" $3; count++ }
     table == "[colors.primary]" && $1 == "foreground" { print "foreground=" $3; print "cursor=" $3; count++ }
     table == "[colors.normal]" && $1 in slot { print "color" slot[$1] "=" $3; count++ }
