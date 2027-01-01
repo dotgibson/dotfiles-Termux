@@ -1,0 +1,42 @@
+name: termux
+
+# The real thing: a full install inside Termux's own image, which has the app's files and
+# package manager without Android's screen. Every other check here runs on plain Linux.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  # No path filter: the two installs are meant to be required checks, and a required check that
+  # never starts would leave a docs-only pull request waiting forever.
+  pull_request:
+  schedule:
+    - cron: '43 9 * * 1' # Mondays: a package renamed or dropped since the last change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: termux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: install (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: aarch64, runner: ubuntu-24.04-arm } # what nearly every phone is
+          - { arch: x86_64, runner: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `login` is what the app starts; it loads the library that makes /usr/bin/env work.
+      - run: |
+          docker run --rm -e CI=true -e TERM=xterm-256color -v "$PWD:/repo:ro" \
+            "termux/termux-docker:${{ matrix.arch }}" \
+            login -c 'bash /repo/test/full-install.sh'
