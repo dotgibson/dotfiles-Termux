@@ -109,9 +109,16 @@ if grep -qE 'E[0-9]+:|Error' "$TMPDIR/nvim2.log"; then bad "Neovim starts with e
 nvim --headless --clean "+lua io.write(vim.inspect(vim.uv.os_uname()), ' android=', vim.fn.has('android'), ' termux=', vim.fn.has('termux'), ' linux=', vim.fn.has('linux'), '\n')" +qa 2>&1
 
 section "the maintenance job, by hand"
-timeout --foreground 1800 bash core/maint/dotfiles-maint.sh >"$TMPDIR/maint.log" 2>&1 || bad "maint exited $?"
+# Through zsh, as `maint-run` is: its zshenv says where the job's lock goes.
+timeout --foreground 1800 zsh -c 'bash core/maint/dotfiles-maint.sh' >"$TMPDIR/maint.log" 2>&1 || bad "maint exited $?"
 tail -n 80 "$TMPDIR/maint.log"
-if grep '✗' "$TMPDIR/maint.log"; then bad "the maintenance job reported a failure"; else ok "maintenance job"; fi
+if grep '✗' "$TMPDIR/maint.log"; then
+  bad "the maintenance job reported a failure"
+elif grep -q '✓' "$TMPDIR/maint.log"; then
+  ok "maintenance job"
+else
+  bad "the maintenance job did nothing"
+fi
 ls "$HOME/.local/share/nvim/mason/bin" 2>/dev/null
 
 section "size"

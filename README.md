@@ -46,7 +46,7 @@ already have in `~/.termux` is left alone. Open a new session, then run `core-do
 it. It is safe to run again. `--dry-run` shows everything it would do and changes nothing;
 `--links-only` skips the packages.
 
-Plan for about SIZE_HERE of storage. The languages are most of it: delete the ones you do not
+Plan for about 4 GB of storage. The languages are most of it: delete the ones you do not
 want from `install/packages.txt` first.
 
 ## Updating
