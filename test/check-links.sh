@@ -20,6 +20,9 @@ cd -- "$REPO" || exit 1
 # ZDOTDIR and the other XDG dirs ONLY when unset, so a caller's exported ZDOTDIR (every
 # fleet shell exports one) would seed the REAL $ZDOTDIR/.zshrc as a link into $tmp.
 unset ZDOTDIR XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME
+# A redirected HOME does not redirect chsh: without this the runs below would change the real
+# account's login shell. The full install checks that step.
+export BOOTSTRAP_LOGIN_SHELL=0
 
 # `set -e` is deliberately off (the exit code IS the result), so the sandbox is guarded
 # by hand: an empty $tmp would turn "$tmp/home" into /home, and a hermetic test would
@@ -188,6 +191,23 @@ elif grep -Eq '^(linked|backed up|seeded) ' "$tmp/run2.out"; then
   bad "second run claims to have changed something: $(grep -E '^(linked|backed up|seeded) ' "$tmp/run2.out" | tr '\n' ' ')"
 else
   ok "second run changed nothing (no rm/ln/mv/cp/mkdir/chmod invoked; every inode, mode, kind, link target and file checksum identical; nothing written after the stamp)"
+fi
+
+# ── a module left out stays out, and an inherited ZDOTDIR does not move .zshrc ─
+mkdir -p "$tmp/only" "$tmp/zdot" "$tmp/elsewhere"
+HOME="$tmp/only" XDG_CONFIG_HOME="$tmp/only/.config" ./bootstrap.sh --links-only --only=git >"$tmp/only.out" 2>&1 \
+  || bad "--only=git exited non-zero: $(tail -n 15 "$tmp/only.out")"
+if [[ -e "$tmp/only/.zshenv" || -e "$tmp/only/.config/zsh/.zprofile" ]]; then
+  bad "--only=git still linked the zsh entry files"
+else
+  ok "--only=git leaves the shell alone"
+fi
+HOME="$tmp/zdot" XDG_CONFIG_HOME="$tmp/zdot/.config" ZDOTDIR="$tmp/elsewhere" ./bootstrap.sh --links-only >"$tmp/zdot.out" 2>&1 \
+  || bad "--links-only with ZDOTDIR set exited non-zero: $(tail -n 15 "$tmp/zdot.out")"
+if [[ -e "$tmp/zdot/.config/zsh/.zshrc" && -z "$(ls -A "$tmp/elsewhere")" ]]; then
+  ok ".zshrc lands where new shells look for it"
+else
+  bad ".zshrc did not land in ~/.config/zsh"
 fi
 
 if ((rc == 0)); then
