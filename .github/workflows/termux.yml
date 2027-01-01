@@ -35,8 +35,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # `login` is what the app starts; it loads the library that makes /usr/bin/env work.
+      # `login` is what the app starts; it loads the library that makes /usr/bin/env work. The
+      # image starts it with an environment of its own, so CI is set inside.
       - run: |
-          docker run --rm -e CI=true -e TERM=xterm-256color -v "$PWD:/repo:ro" \
+          docker run --rm -v "$PWD:/repo:ro" \
             "termux/termux-docker:${{ matrix.arch }}" \
-            login -c 'bash /repo/test/full-install.sh'
+            login -c 'CI=true bash /repo/test/full-install.sh'
